@@ -89,3 +89,35 @@ button.g-cell:hover{border-color:#6b7a93}
 .g-review li span{display:inline-block;width:22px;color:var(--coral)}
 .g-review li.ok span{color:var(--aqua)}
 @media (max-width:700px){.g-modes{grid-template-columns:1fr}.g-mode{min-height:150px}}
+.g-howto,.g-tguide{margin:6px 0 10px;padding:10px 14px;border-radius:12px;background:#17162e;border:1px solid #3d3670}
+.g-howto summary,.g-tguide summary{cursor:pointer;font-weight:800;color:var(--purple);font-size:15px}
+.g-howto p,.g-tguide p{margin:8px 0 0;font-size:15px;line-height:1.6;color:var(--ink)}
+.g-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.g-list .g-opt select{flex:1}.g-list .g-opt input{flex:1}
+.g-ord{font-weight:800;width:30px}
+.g-grid{display:flex;flex-direction:column;gap:3px;margin:10px 0;overflow-x:auto}
+.g-grow{display:grid;grid-template-columns:64px repeat(var(--steps),minmax(16px,1fr));gap:3px;align-items:center}
+.g-glab{font-size:12px;font-weight:700;color:#c3cfe0}
+.g-gc{min-height:30px;min-width:16px;padding:0;border-radius:6px;background:#1a2640;border:1px solid var(--line)}
+.g-gc.beat{border-left:2px solid #5d6f8f}
+.g-gc.on{background:var(--aqua);border-color:var(--aqua)}
+.g-gc.miss{background:#ffd480;border-color:#ffd480;box-shadow:0 0 0 2px #ffd480}
+.g-gc.pick{background:var(--purple);border-color:var(--purple)}
+.g-gc:disabled{opacity:1;cursor:default}
+.g-gnums span{font-size:11px;color:var(--muted);text-align:left}
+.g-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:8px 0}
+.g-card{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#101a2d;border:1px solid var(--line)}
+.g-card .g-listen{margin:0}
+.g-card .g-ans{min-height:52px;font-size:16px}
+.g-slots{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;font-size:18px}
+.g-slot{padding:8px 14px;border-radius:10px;background:var(--raised);border:1px solid var(--line)}
+.g-match{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g-mcol{display:flex;flex-direction:column;gap:8px}
+.g-mrow{display:flex;gap:8px;align-items:center}.g-mrow .g-listen{margin:0;min-height:52px}
+.g-mrow .g-ans{flex:1;min-height:52px;font-size:16px}
+.g-msound.active{box-shadow:0 0 0 3px var(--c) inset}
+.g-mlabel{min-height:52px;font-size:16px}
+.g-mlabel.used{opacity:.55}
+.g-solution{margin-top:8px}
+@media (max-width:700px){.g-match{grid-template-columns:1fr}}
+.g-art .g-board{grid-template-columns:repeat(3,minmax(0,1fr))}
