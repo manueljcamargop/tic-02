@@ -11,7 +11,7 @@ const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSc5cQfCGRExd3oMSFtw
 const CHOICES={achievement:['Sí','Parcialmente','No'],help:['No','Un poco','Mucha'],technology:['Sí, ayudó','No hubo diferencia evidente','Dificultó la actividad']};
 const QUESTIONS={achievement:'¿El escolar logró realizar el ejercicio?',help:'¿Necesitó ayuda?',technology:'¿La tecnología facilitó la actividad?'};
 const today=()=>{const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(t=>parts.find(p=>p.type===t).value).join('-');};
-const blank=()=>({version:2,active:'ir1',profile:{name:'',date:today()},observations:{},creations:{},reflection:'',video:'',volume:65});
+const blank=()=>({version:2,active:'ir1',profile:{name:'',date:today()},observations:{},creations:{},game:null,reflection:'',video:'',volume:65});
 const blankObservation=()=>({applied:false,achievement:'',help:'',technology:'',observed:'',improve:'',confirmed:false});
 const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const textValue=(v,max)=>typeof v==='string'?v.slice(0,max):'';
@@ -23,6 +23,7 @@ function cleanState(raw){
  if(Number.isFinite(raw.volume))s.volume=Math.min(100,Math.max(0,raw.volume));
  for(const e of EX){const r=raw.observations[e.id];if(!r||typeof r!=='object')continue;const o=blankObservation();o.applied=r.applied===true;o.confirmed=r.confirmed===true;for(const k of Object.keys(CHOICES))if(CHOICES[k].includes(r[k]))o[k]=r[k];o.observed=textValue(r.observed,600);o.improve=textValue(r.improve,600);s.observations[e.id]=o;}
  s.creations=window.TIC_CREATE?window.TIC_CREATE.clean(raw.creations):{};
+ s.game=window.TIC_GAME?window.TIC_GAME.clean(raw.game):null;
  return s;
 }
 let state=blank(),canStore=true,corrupt=false;
@@ -44,12 +45,13 @@ function renderCatalog(){
  $$('[data-open]').forEach(el=>el.addEventListener('click',()=>navigate('ejercicio-'+el.dataset.open)));
  $$('[data-review]').forEach(el=>el.addEventListener('click',()=>navigate('registro-bloque-'+el.dataset.review)));
 }
-function route(){const hash=location.hash.slice(1)||'inicio';stopAll();$$('#home-view,#exercise-view,#create-view,#results-view,#support-view,#report-view').forEach(el=>el.hidden=true);document.body.classList.remove('report-mode');$$('[data-route]').forEach(a=>a.removeAttribute('aria-current'));$$('.create-link').forEach(l=>l.classList.remove('active'));let focus=null;
+function route(){const hash=location.hash.slice(1)||'inicio';stopAll();$$('#home-view,#exercise-view,#create-view,#game-view,#results-view,#support-view,#report-view').forEach(el=>el.hidden=true);document.body.classList.remove('report-mode');$$('[data-route]').forEach(a=>a.removeAttribute('aria-current'));$$('.create-link').forEach(l=>l.classList.remove('active'));let focus=null;
  if(hash==='informe'){buildReport();$('#report-view').hidden=false;document.body.classList.add('report-mode');focus=$('#report-title');}
  else if(hash==='resultados'){$('#results-view').hidden=false;renderResults();focus=$('#results-title');$('[data-route="resultados"]').setAttribute('aria-current','page');}
  else if(hash==='respaldo'){$('#support-view').hidden=false;focus=$('#support-title');}
  else if(/^registro-bloque-[1-4]$/.test(hash)){renderBlockRecord(Number(hash.slice(16))-1);$('#exercise-view').hidden=false;focus=$('#exercise-title');}
  else if(hash.startsWith('ejercicio-')&&EX.some(e=>e.id===hash.slice(10))){const id=hash.slice(10);state.active=id;renderExercise(id);$('#exercise-view').hidden=false;focus=$('#exercise-title');save();}
+ else if(window.TIC_GAME&&TIC_GAME.valid(hash)){TIC_GAME.render(hash);$('#game-view').hidden=false;focus=$('#game-title');$('[data-route="juego"]').setAttribute('aria-current','page');}
  else if(window.TIC_CREATE&&TIC_CREATE.valid(hash)){TIC_CREATE.render(hash);$('#create-view').hidden=false;focus=$('#create-title');$('[data-route="crear"]').setAttribute('aria-current','page');$$('.create-link').forEach(l=>l.classList.add('active'));}
  else{$('#home-view').hidden=false;$('[data-route="inicio"]').setAttribute('aria-current','page');}
  const active=EX.find(e=>e.id===state.active);$$('[data-block]').forEach(a=>a.classList.toggle('active',hash.startsWith('ejercicio-')?Number(a.dataset.block)===active.block:hash==='bloque-'+(Number(a.dataset.block)+1)||hash==='registro-bloque-'+(Number(a.dataset.block)+1)));
@@ -81,7 +83,7 @@ function bindRecordForm(e,form){const o=observation(e.id),status=$('.form-status
  form.addEventListener('submit',ev=>{ev.preventDefault();confirm();});
  return {id:e.id,title:e.title,confirm};
 }
-function stopAll(){if(window.TIC_CREATE)TIC_CREATE.stop();if(frame)cancelAnimationFrame(frame);frame=null;$$('audio').forEach(a=>{a.pause();try{a.currentTime=0;}catch(e){}});$$('.pulse-track span').forEach(s=>s.classList.remove('active'));$$('.audio-status').forEach(el=>el.textContent='Detenido · vuelve a escuchar cuando quieras');}
+function stopAll(){if(window.TIC_CREATE)TIC_CREATE.stop();if(window.TIC_GAME)TIC_GAME.stop();if(frame)cancelAnimationFrame(frame);frame=null;$$('audio').forEach(a=>{a.pause();try{a.currentTime=0;}catch(e){}});$$('.pulse-track span').forEach(s=>s.classList.remove('active'));$$('.audio-status').forEach(el=>el.textContent='Detenido · vuelve a escuchar cuando quieras');}
 async function playAudio(a){stopAll();try{a.currentTime=0;if(state.volume===0){toast('Sube el volumen para escuchar.');return;}await a.play();}catch(e){const status=a.closest('.sound-card').querySelector('.audio-status');status.textContent='No pudo reproducirse. Revisa el volumen y que la carpeta assets acompañe al HTML.';toast('No se pudo iniciar el audio. Vuelve a pulsar Escuchar.');}}
 function bindAudio(e){
  const audios=$$('audio');audios.forEach((a,i)=>{a.volume=state.volume/100;const status=$('#audio-status-'+i),track=a.closest('.sound-card').querySelector('.pulse-track');

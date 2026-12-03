@@ -29,6 +29,10 @@ Pestaña «Crear» (`#crear`). Seis retos para estudiantes de colegio de 10 a 15
 - **Creación rítmica (4):** Mi nombre en ritmo (sílabas y acento prosódico, con corrección del profesor) · Ritmo de aquí (dembow) · Pregunta y respuesta · Ritmo de cumbia (tambora real: palito y parche, con ritmo guía grabado).
 - **Creación melódica (3):** Tres notas · Sube y baja · Melodía con final.
 
+## Crea tu juego (`#juego`)
+
+Editor de juegos musicales para el universitario. Sortea un caso (edad × tema), escribe sus preguntas (escucha y elige, verdadero o falso, opción múltiple) con sonidos de la app o sus creaciones de «Crea tu música», ordena la dificultad, define casillas especiales del Camino de casillas (tambora, silencio, bajada) y explica cómo lo usaría en clase. Modo juego por equipos (2 a 4) con dado y casillas especiales; enlace compartible (`#jugar=…`, el juego va codificado en el enlace, sin servidor) y ficha en PDF para entregar. Archivos: `game.js` y `game.css`.
+
 ## Estructura conservada y cambios
 
 Se conservaron HTML/CSS/JavaScript estáticos, archivos relativos, controles de audio nativos, avisos de estado, navegación por vistas, guardado local, validación de respaldos y descarga mediante archivos locales. Se reemplazó el contenido de diseño de proyectos por 12 ejercicios aplicables, se rediseñó la identidad visual y se añadió observación docente, resumen e informe.

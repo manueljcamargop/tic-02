@@ -723,5 +723,22 @@ ${list.map((r, j) => { const c = rec(r.id); return `<section class="panel review
       rule();
     });
   }
-  window.TIC_CREATE = { RETOS, clean, render, valid, stop, resultsMarkup, bindResults, reportMarkup, pdf, summary: summaryC };
+  // --- API de audio para otras ventanas (Crea tu juego) ---
+  async function sound(key, rate) {
+    try { await ensureAudio(); hit(ctx, master, key, rate || 1, ctx.currentTime + 0.01, 0.9); return true; } catch (e) { return false; }
+  }
+  async function note(n) { const x = NOTES[n]; return x ? sound(x.sample, x.rate) : false; }
+  async function playPattern(retoId, pattern, tempo) {
+    const r = RETOS.find((x) => x.id === retoId);
+    if (!r) return 0;
+    try { await ensureAudio(); } catch (e) { return 0; }
+    stop();
+    const stepDur = 60 / (tempo || r.tempo) / 4, t0 = ctx.currentTime + 0.05;
+    for (let i = 0; i < r.steps; i++) scheduleStep(ctx, master, r, pattern, i, t0 + i * stepDur);
+    return r.steps * stepDur;
+  }
+  function creationsList() {
+    return RETOS.filter((r) => S()[r.id] && notesUsed(r, S()[r.id])).map((r) => ({ id: r.id, reto: r.title, title: S()[r.id].title.trim(), pattern: JSON.parse(JSON.stringify(S()[r.id].pattern)), tempo: S()[r.id].tempo, steps: r.steps, type: r.type, rows: r.rows || null, notes: r.notes || null }));
+  }
+  window.TIC_CREATE = { sound, note, playPattern, creationsList, NOTES, RETOS, clean, render, valid, stop, resultsMarkup, bindResults, reportMarkup, pdf, summary: summaryC };
 })();
