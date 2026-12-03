@@ -1,0 +1,956 @@
+/* MusiJuego Studio — Scoped styles inside #juegos-view */
+#juegos-view .mj-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+#juegos-view .mj-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  flex-wrap: wrap;
+}
+
+#juegos-view .mj-nav .nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 800;
+  font-size: 0.88rem;
+  padding: 8px 14px;
+  min-height: 38px;
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+}
+
+#juegos-view .mj-nav .nav-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+#juegos-view .mj-nav .nav-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+#juegos-view .mj-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#juegos-view .stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--mixed-soft);
+  border: 1px solid #fde68a;
+  color: #92400e;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+#juegos-view .icon-btn {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  box-shadow: none;
+}
+
+#juegos-view .icon-btn:hover {
+  background: var(--surface-alt);
+}
+
+/* Buttons */
+#juegos-view .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  min-height: 42px;
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+
+#juegos-view .btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(99, 91, 255, 0.28);
+}
+
+#juegos-view .btn-primary:hover {
+  background: var(--primary-dark);
+}
+
+#juegos-view .btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  box-shadow: none;
+}
+
+#juegos-view .btn-secondary:hover {
+  background: var(--surface-alt);
+  border-color: #cbd5e1;
+}
+
+#juegos-view .btn-success {
+  background: var(--harmony);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+}
+
+#juegos-view .btn-success:hover {
+  background: #059669;
+}
+
+#juegos-view .btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1.5px solid #fecaca;
+  box-shadow: none;
+}
+
+#juegos-view .btn-danger:hover {
+  background: #fee2e2;
+}
+
+#juegos-view .btn-lg {
+  padding: 12px 22px;
+  font-size: 1rem;
+  border-radius: 14px;
+}
+
+#juegos-view .btn-sm {
+  padding: 6px 12px;
+  min-height: 36px;
+  font-size: 0.84rem;
+}
+
+#juegos-view .btn-white {
+  background: #fff;
+  color: var(--primary-dark);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
+#juegos-view .btn-white:hover {
+  background: #f8fafc;
+}
+
+#juegos-view .btn-glass {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  box-shadow: none;
+}
+
+#juegos-view .btn-glass:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Hero */
+#juegos-view .hero-banner {
+  background: linear-gradient(135deg, #635bff 0%, #8b5cf6 52%, #ff6b4a 100%);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 26px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+#juegos-view .hero-banner::after {
+  content: '🎵 🥁 🎹 🎶';
+  position: absolute;
+  right: 24px;
+  top: 14px;
+  font-size: 3rem;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+#juegos-view .hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+#juegos-view .hero-copy h1 {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  margin: 0 0 8px 0;
+  line-height: 1.15;
+}
+
+#juegos-view .hero-copy p {
+  margin: 0 0 16px 0;
+  font-size: 0.96rem;
+  opacity: 0.95;
+  max-width: 650px;
+}
+
+#juegos-view .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Filter chips */
+#juegos-view .toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+#juegos-view .filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#juegos-view .chip {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  padding: 7px 14px;
+  min-height: 38px;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  font-size: 0.85rem;
+  box-shadow: none;
+}
+
+#juegos-view .chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--surface);
+}
+
+#juegos-view .chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+#juegos-view .toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Game cards */
+#juegos-view .games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+#juegos-view .game-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+#juegos-view .game-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+#juegos-view .card-top-badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#juegos-view .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+#juegos-view .badge-ritmo { background: var(--rhythm-soft); color: #c2410c; }
+#juegos-view .badge-melodia { background: var(--melody-soft); color: #4338ca; }
+#juegos-view .badge-armonia { background: var(--harmony-soft); color: #047857; }
+#juegos-view .badge-mixto { background: var(--mixed-soft); color: #b45309; }
+#juegos-view .badge-custom { background: #f3e8ff; color: #7e22ce; }
+#juegos-view .badge-age { background: var(--surface-alt); color: var(--text-muted); }
+
+#juegos-view .game-card-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  margin: 8px 0 6px;
+}
+
+#juegos-view .game-card-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.45;
+}
+
+#juegos-view .game-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+#juegos-view .game-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#juegos-view .game-card-actions .btn-play-main {
+  flex: 1;
+}
+
+/* Studio & Panels */
+#juegos-view .panel {
+  margin: 0 0 18px;
+}
+
+#juegos-view .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+#juegos-view .panel-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+#juegos-view .form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+#juegos-view .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#juegos-view .form-input,
+#juegos-view .form-select,
+#juegos-view .form-textarea {
+  width: 100%;
+  padding: 9px 12px;
+  margin-top: 0;
+  min-height: 40px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+#juegos-view .studio-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+#juegos-view .round-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#juegos-view .round-item {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#juegos-view .round-item.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+#juegos-view .round-item-info { min-width: 0; }
+#juegos-view .round-item-title { font-weight: 800; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#juegos-view .round-item-sub { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
+#juegos-view .round-item-btns { display: flex; gap: 4px; }
+
+#juegos-view .mini-icon-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 7px;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  font-size: 0.8rem;
+  box-shadow: none;
+}
+
+#juegos-view .mini-icon-btn:hover {
+  background: var(--surface-alt);
+}
+
+#juegos-view .mechanic-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+#juegos-view .mechanic-card {
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: left;
+  display: block;
+  box-shadow: none;
+}
+
+#juegos-view .mechanic-card:hover {
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+#juegos-view .mechanic-card.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+#juegos-view .mechanic-card .m-icon { font-size: 1.35rem; display: block; margin-bottom: 4px; }
+#juegos-view .mechanic-card .m-name { font-weight: 800; font-size: 0.88rem; display: block; color: var(--text); }
+#juegos-view .mechanic-card .m-desc { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+
+/* Sequencer inside Toolbox */
+#juegos-view .sequencer-box {
+  background: #1e2433;
+  color: #fff;
+  border-radius: var(--radius-md);
+  padding: 16px;
+  overflow-x: auto;
+}
+
+#juegos-view .seq-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+#juegos-view .seq-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 500px;
+}
+
+#juegos-view .seq-row {
+  display: grid;
+  grid-template-columns: 115px repeat(8, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+
+#juegos-view .seq-label {
+  font-weight: 800;
+  font-size: 0.84rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  min-height: 0;
+}
+
+#juegos-view .seq-step {
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: none;
+}
+
+#juegos-view .seq-step.beat-start { border-color: rgba(255, 255, 255, 0.35); }
+#juegos-view .seq-step.active.track-kick { background: #ff6b4a; border-color: #ff9c85; box-shadow: 0 0 12px rgba(255, 107, 74, 0.5); }
+#juegos-view .seq-step.active.track-snare { background: #f59e0b; border-color: #fcd34d; box-shadow: 0 0 12px rgba(245, 158, 11, 0.5); }
+#juegos-view .seq-step.active.track-hihat { background: #10b981; border-color: #6ee7b7; box-shadow: 0 0 12px rgba(16, 185, 129, 0.5); }
+#juegos-view .seq-step.playing { transform: scale(1.08); outline: 2.5px solid #fff; }
+
+/* Interactive Boomwhacker Piano */
+#juegos-view .piano-wrapper {
+  background: #1f2437;
+  padding: 18px 14px 14px;
+  border-radius: var(--radius-md);
+  display: inline-block;
+  width: 100%;
+  overflow-x: auto;
+  user-select: none;
+}
+
+#juegos-view .piano-keys {
+  position: relative;
+  display: flex;
+  height: 168px;
+  min-width: 460px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+#juegos-view .piano-key-white {
+  flex: 1;
+  background: #ffffff;
+  color: var(--text);
+  border: 2px solid #cbd5e1;
+  border-radius: 0 0 12px 12px;
+  margin: 0 2px;
+  padding: 0 0 10px 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  box-shadow: none;
+  z-index: 1;
+}
+
+#juegos-view .piano-key-white:hover { background: #f8fafc; }
+#juegos-view .piano-key-white.pressed,
+#juegos-view .piano-key-white.active-note {
+  transform: translateY(3px);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15);
+}
+
+#juegos-view .piano-key-white .note-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#juegos-view .piano-key-white .key-hint {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+#juegos-view .piano-key-black {
+  position: absolute;
+  top: 0;
+  width: 6.5%;
+  height: 100px;
+  min-height: 100px;
+  background: #111827;
+  border: 2px solid #000;
+  border-radius: 0 0 8px 8px;
+  padding: 0 0 8px 0;
+  z-index: 2;
+  color: #e2e8f0;
+  font-size: 0.66rem;
+  font-weight: 800;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-shadow: none;
+}
+
+#juegos-view .piano-key-black.pressed,
+#juegos-view .piano-key-black.active-note {
+  background: #4f46e5;
+}
+
+#juegos-view .piano-key-white.selected-chord {
+  background: #ecfdf5;
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
+}
+
+#juegos-view .piano-key-black.selected-chord {
+  background: #10b981;
+  border-color: #059669;
+}
+
+/* Melody pills & Staff */
+#juegos-view .melody-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+
+#juegos-view .note-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+
+#juegos-view .note-pill button {
+  background: rgba(255, 255, 255, 0.25);
+  border: none;
+  color: #fff;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  box-shadow: none;
+}
+
+#juegos-view .note-pill.mystery {
+  background: #334155 !important;
+  border: 2px dashed #94a3b8;
+}
+
+#juegos-view .staff-card {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+/* Player Arena */
+#juegos-view .player-hud {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+#juegos-view .hud-progress { flex: 1; min-width: 180px; }
+#juegos-view .progress-track { width: 100%; height: 12px; background: var(--surface-alt); border-radius: var(--radius-pill); overflow: hidden; margin-top: 6px; }
+#juegos-view .progress-fill { height: 100%; background: linear-gradient(90deg, #635bff, #10b981); border-radius: var(--radius-pill); transition: width 0.3s ease; }
+#juegos-view .hud-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+#juegos-view .hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  font-size: 0.88rem;
+  background: var(--surface-alt);
+}
+
+#juegos-view .hud-pill.streak-hot {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1.5px solid #fdba74;
+}
+
+#juegos-view .team-scoreboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+#juegos-view .team-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#juegos-view .team-card.active-turn {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.15);
+}
+
+#juegos-view .arena-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+#juegos-view .mascot-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface-alt);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+
+#juegos-view .mascot-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #635bff, #ff6b4a);
+  color: #fff;
+  font-size: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#juegos-view .tap-pad-btn {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 6px solid #ff9c85;
+  background: radial-gradient(circle at 35% 35%, #ff8566, #ff5232);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 16px auto;
+  box-shadow: 0 12px 28px rgba(255, 82, 50, 0.35);
+}
+
+#juegos-view .tap-pad-btn.tapped { transform: scale(0.93); }
+
+#juegos-view .beat-lights { display: flex; justify-content: center; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
+#juegos-view .beat-light {
+  width: 38px; height: 38px; border-radius: 12px; background: var(--surface-alt);
+  border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.84rem; color: var(--text-muted);
+}
+#juegos-view .beat-light.has-hit { background: #ffedd5; border-color: #fb923c; color: #c2410c; }
+#juegos-view .beat-light.current { transform: scale(1.15); background: #ff6b4a; border-color: #ff6b4a; color: #fff; }
+
+#juegos-view .options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+#juegos-view .option-btn {
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.96rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow: none;
+}
+
+#juegos-view .option-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+#juegos-view .option-btn.correct { border-color: var(--success); background: var(--success-soft); color: #166534; }
+#juegos-view .option-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: #991b1b; }
+
+#juegos-view .rhythm-slots { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0; }
+#juegos-view .rhythm-slot-btn {
+  width: 78px; height: 92px; padding: 6px; border: 2px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-weight: 800; font-size: 0.78rem; box-shadow: none;
+}
+#juegos-view .rhythm-slot-btn.active { background: var(--rhythm-soft); border-color: var(--rhythm); color: #9a3412; }
+
+#juegos-view .feedback-banner {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#juegos-view .feedback-banner .btn { white-space: nowrap; flex-shrink: 0; }
+#juegos-view .feedback-banner.success { background: var(--success-soft); color: #166534; border: 1.5px solid #86efac; }
+#juegos-view .feedback-banner.error { background: var(--danger-soft); color: #991b1b; border: 1.5px solid #fca5a5; }
+
+/* Chord Pads & Badges */
+#juegos-view .chord-pads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 12px; }
+#juegos-view .chord-pad {
+  border: 2px solid var(--border); border-radius: var(--radius-md);
+  background: var(--surface); color: var(--text); padding: 14px 10px; text-align: center;
+  display: block; box-shadow: none;
+}
+#juegos-view .chord-pad:hover { border-color: var(--harmony); background: var(--surface); }
+#juegos-view .chord-pad.playing { background: var(--harmony-soft); border-color: var(--harmony); }
+#juegos-view .chord-pad .chord-symbol { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; display: block; }
+#juegos-view .chord-pad .chord-mood { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
+
+#juegos-view .badges-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+#juegos-view .achievement-card {
+  border: 1.5px solid var(--border); border-radius: var(--radius-md);
+  padding: 14px; background: var(--surface); display: flex; align-items: center; gap: 12px;
+}
+#juegos-view .achievement-card.locked { opacity: 0.52; filter: grayscale(0.8); }
+#juegos-view .achievement-icon {
+  width: 44px; height: 44px; border-radius: 12px; background: var(--mixed-soft);
+  display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;
+}
+
+/* Modal & Toast & Confetti inside MusiJuego */
+.mj-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(4px);
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.mj-modal-backdrop.hidden,
+#juegos-view .hidden {
+  display: none !important;
+}
+
+.mj-modal-box {
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  max-width: 580px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+
+.mj-toast-container {
+  position: fixed;
+  top: 86px;
+  right: 20px;
+  z-index: 160;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mj-toast-container .toast {
+  position: static;
+}
+
+.mj-confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 170;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 960px) {
+  #juegos-view .studio-layout {
+    grid-template-columns: 1fr;
+  }
+}

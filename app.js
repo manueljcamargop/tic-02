@@ -45,10 +45,11 @@ function renderCatalog(){
  $$('[data-open]').forEach(el=>el.addEventListener('click',()=>navigate('ejercicio-'+el.dataset.open)));
  $$('[data-review]').forEach(el=>el.addEventListener('click',()=>navigate('registro-bloque-'+el.dataset.review)));
 }
-function route(){const hash=location.hash.slice(1)||'inicio';stopAll();$$('#home-view,#exercise-view,#create-view,#game-view,#results-view,#support-view,#report-view').forEach(el=>el.hidden=true);document.body.classList.remove('report-mode');$$('[data-route]').forEach(a=>a.removeAttribute('aria-current'));$$('.create-link').forEach(l=>l.classList.remove('active'));let focus=null;
+function route(){const hash=location.hash.slice(1)||'inicio';stopAll();if(window.TIC_MUSIJUEGO)window.TIC_MUSIJUEGO.unmount();$$('#home-view,#exercise-view,#create-view,#juegos-view,#game-view,#results-view,#support-view,#report-view').forEach(el=>el.hidden=true);document.body.classList.remove('report-mode');$$('[data-route]').forEach(a=>a.removeAttribute('aria-current'));$$('.create-link,.games-sidebar-link').forEach(l=>l.classList.remove('active'));let focus=null;
  if(hash==='informe'){buildReport();$('#report-view').hidden=false;document.body.classList.add('report-mode');focus=$('#report-title');}
  else if(hash==='resultados'){$('#results-view').hidden=false;renderResults();focus=$('#results-title');$('[data-route="resultados"]').setAttribute('aria-current','page');}
  else if(hash==='respaldo'){$('#support-view').hidden=false;focus=$('#support-title');}
+ else if(hash==='juegos'||hash.startsWith('juegos-')){$('#juegos-view').hidden=false;$('[data-route="juegos"]')?.setAttribute('aria-current','page');$$('.games-sidebar-link').forEach(l=>l.classList.add('active'));if(window.TIC_MUSIJUEGO){window.TIC_MUSIJUEGO.mount($('#juegos-view'));focus=$('#juegos-title');}else{window.addEventListener('tic-musijuego-ready',()=>{if((location.hash.slice(1)||'inicio').startsWith('juegos')){window.TIC_MUSIJUEGO.mount($('#juegos-view'));}},{once:true});}}
  else if(/^registro-bloque-[1-4]$/.test(hash)){renderBlockRecord(Number(hash.slice(16))-1);$('#exercise-view').hidden=false;focus=$('#exercise-title');}
  else if(hash.startsWith('ejercicio-')&&EX.some(e=>e.id===hash.slice(10))){const id=hash.slice(10);state.active=id;renderExercise(id);$('#exercise-view').hidden=false;focus=$('#exercise-title');save();}
  else if(window.TIC_GAME&&TIC_GAME.valid(hash)){TIC_GAME.render(hash);$('#game-view').hidden=false;focus=$('#game-title');$('[data-route="juego"]').setAttribute('aria-current','page');}
