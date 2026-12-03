@@ -10,6 +10,7 @@ let currentView = 'library';
 let activeFilter = 'all';
 let viewCleanup = null;
 let rootEl = null;
+let activeGoFn = null;
 
 function ensureOverlays() {
   if (!document.getElementById('confetti-canvas')) {
@@ -95,12 +96,13 @@ function mount(container) {
     audio.stopAllScheduled();
     currentView = view;
     setNav(view === 'playing' ? 'library' : view);
+    window.dispatchEvent(new CustomEvent('tic-musijuego-nav', { detail: { view: currentView } }));
 
     if (view === 'library') {
       renderLibrary();
     } else if (view === 'studio') {
       renderStudioView(stageEl, payload || createBlankGame(), {
-        onSaved: () => refreshXP(),
+        onSaved: () => { refreshXP(); window.dispatchEvent(new CustomEvent('tic-musijuego-nav', { detail: { view: currentView } })); },
         onPlayGame: (game) => go('playing', game),
       });
     } else if (view === 'toolbox') {
@@ -110,10 +112,11 @@ function mount(container) {
     } else if (view === 'playing') {
       viewCleanup = renderPlayerView(stageEl, payload, {
         onExit: () => go('library'),
-        onProgressUpdated: () => refreshXP(),
+        onProgressUpdated: () => { refreshXP(); window.dispatchEvent(new CustomEvent('tic-musijuego-nav', { detail: { view: currentView } })); },
       });
     }
   }
+  activeGoFn = go;
 
   function renderLibrary() {
     const allGames = getAllGames();
@@ -370,6 +373,7 @@ function unmount() {
     viewCleanup();
     viewCleanup = null;
   }
+  activeGoFn = null;
   audio.stopAllScheduled();
   closeModal();
   if (rootEl) {
@@ -377,5 +381,22 @@ function unmount() {
   }
 }
 
-window.TIC_MUSIJUEGO = { mount, unmount };
+function goView(view) {
+  if (activeGoFn) {
+    activeGoFn(view, view === 'studio' ? createBlankGame() : null);
+  }
+}
+
+function getStats() {
+  const p = loadProgress();
+  return {
+    xp: p.xp,
+    unlockedCount: p.unlockedBadges.length,
+    totalBadges: ACHIEVEMENTS.length,
+    gamesPlayed: p.gamesPlayed,
+    currentView,
+  };
+}
+
+window.TIC_MUSIJUEGO = { mount, unmount, go: goView, getStats };
 window.dispatchEvent(new Event('tic-musijuego-ready'));

@@ -38,13 +38,61 @@ const applied=o=>o?.applied===true;
 const hasDraft=o=>!!o&&(o.applied||o.observed.trim()||o.improve.trim()||Object.keys(CHOICES).some(k=>o[k]));
 function summary(){const records=EX.map(e=>state.observations[e.id]);const done=records.filter(evaluated);return {applied:records.filter(applied).length,evaluated:done.length,yes:done.filter(o=>o.achievement==='Sí').length,partial:done.filter(o=>o.achievement==='Parcialmente').length,no:done.filter(o=>o.achievement==='No').length,tech:CHOICES.technology.map(v=>done.filter(o=>o.technology===v).length)};}
 function statusFor(id){const o=state.observations[id];return evaluated(o)?'Evaluado':hasDraft(o)?'Borrador':'Por aplicar';}
-function updateProgress(){const s=summary();$('#header-count').textContent=s.evaluated+'/12';$('#progress').value=s.evaluated;$('#progress-label').textContent=s.evaluated+' de 12 evaluados';$('#progress-percent').textContent=Math.round(s.evaluated/12*100)+' %';$$('[data-status]').forEach(el=>{el.textContent=statusFor(el.dataset.status);el.classList.toggle('done',evaluated(state.observations[el.dataset.status]));});$$('[data-block-count]').forEach(el=>{const b=Number(el.dataset.blockCount);el.textContent=EX.filter(e=>e.block===b&&evaluated(state.observations[e.id])).length+'/3 evaluados';});}
+function currentSectionFor(hash){
+ if(hash==='crear'||hash.startsWith('crear-'))return 'crear';
+ if(hash==='juegos'||hash.startsWith('juegos-'))return 'juegos';
+ if(hash==='resultados'||hash==='respaldo'||hash==='informe')return 'resultados';
+ return 'ejercicios';
+}
+function renderSidebar(hash){
+ const sec=currentSectionFor(hash),label=$('.sidebar .route-label'),nav=$('#block-nav');
+ if(!label||!nav)return;
+ if(sec==='crear'){
+  label.textContent='TALLER DE CREACIÓN';
+  const rId=hash.startsWith('crear-')?hash.slice(6):'';
+  const isRhythm=['rn','rd','cr3','rc'].includes(rId),isMelody=['cm1','cm2','cm3'].includes(rId),isReg=hash.startsWith('crear-registro-');
+  nav.innerHTML=`<a class="block-link ${hash==='crear'?'active':''}" href="#crear"><span class="block-icon" aria-hidden="true">✦</span><span>Todos los retos<small>Bloques 05 y 06</small></span></a><a class="block-link ${isRhythm?'active':''}" href="#crear-rn"><span class="block-icon" aria-hidden="true">🥁</span><span>Creación rítmica<small>Bloque 05 · 4 retos</small></span></a><a class="block-link ${isMelody?'active':''}" href="#crear-cm1"><span class="block-icon" aria-hidden="true">🎹</span><span>Creación melódica<small>Bloque 06 · 3 retos</small></span></a><a class="block-link ${isReg?'active':''}" href="#crear-registro-0"><span class="block-icon" aria-hidden="true">📝</span><span>Registro docente<small>Bloques 05 y 06</small></span></a>`;
+ }else if(sec==='juegos'){
+  label.textContent='MUSIJUEGO STUDIO · 8 A 11 AÑOS';
+  const curMj=window.TIC_MUSIJUEGO?.getStats?.().currentView||'library';
+  const isLib=curMj==='library'||curMj==='playing';
+  nav.innerHTML=`<a class="block-link ${isLib?'active':''}" href="#juegos" data-mj-side="library"><span class="block-icon" aria-hidden="true">🎮</span><span>Biblioteca<small>Juegos listos y propios</small></span></a><a class="block-link ${curMj==='studio'?'active':''}" href="#juegos" data-mj-side="studio"><span class="block-icon" aria-hidden="true">🛠️</span><span>Crear juego<small>Editor por rondas</small></span></a><a class="block-link ${curMj==='toolbox'?'active':''}" href="#juegos" data-mj-side="toolbox"><span class="block-icon" aria-hidden="true">🎹</span><span>Pizarra<small>Piano, ritmos y acordes</small></span></a><a class="block-link ${curMj==='progress'?'active':''}" href="#juegos" data-mj-side="progress"><span class="block-icon" aria-hidden="true">🏆</span><span>Logros<small>XP y medallas</small></span></a>`;
+  $$('[data-mj-side]',nav).forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();window.TIC_MUSIJUEGO?.go(a.dataset.mjSide);}));
+ }else if(sec==='resultados'){
+  label.textContent='RESULTADOS Y DOCUMENTACIÓN';
+  nav.innerHTML=`<a class="block-link ${hash==='resultados'?'active':''}" href="#resultados"><span class="block-icon" aria-hidden="true">📊</span><span>Resumen<small>Valoraciones y creaciones</small></span></a><a class="block-link ${hash==='informe'?'active':''}" href="#informe"><span class="block-icon" aria-hidden="true">📄</span><span>Ver informe<small>Vista lista para PDF</small></span></a><a class="block-link ${hash==='respaldo'?'active':''}" href="#respaldo"><span class="block-icon" aria-hidden="true">💾</span><span>Respaldo<small>JSON y evidencia</small></span></a>`;
+ }else{
+  label.textContent='TU LABORATORIO DE PRÁCTICA';
+  const active=EX.find(e=>e.id===state.active);
+  nav.innerHTML=BLOCKS.map((b,i)=>{const on=hash.startsWith('ejercicio-')?i===active?.block:hash==='bloque-'+(i+1)||hash==='registro-bloque-'+(i+1);return `<a class="block-link ${on?'active':''}" href="#bloque-${i+1}" data-block="${i}"><span class="block-icon" aria-hidden="true">${b.icon}</span><span>${b.short}<small>${b.title}</small></span></a>`;}).join('');
+ }
+}
+function updateProgress(){
+ const s=summary();$('#header-count').textContent=s.evaluated+'/12';
+ const hash=location.hash.slice(1)||'inicio',sec=currentSectionFor(hash);
+ const pEl=$('#progress'),lbl=$('#progress-label'),pct=$('#progress-percent'),note=$('.progress-box p');
+ if(sec==='crear'&&window.TIC_CREATE){
+  const created=TIC_CREATE.creationsList().length,cs=TIC_CREATE.summary();
+  pEl.max=7;pEl.value=created;lbl.textContent=created+' de 7 retos creados';pct.textContent=Math.round(created/7*100)+' %';
+  if(note)note.textContent='Registros confirmados: '+cs.evaluated+' de 2 bloques.';
+ }else if(sec==='juegos'&&window.TIC_MUSIJUEGO){
+  const st=TIC_MUSIJUEGO.getStats();
+  pEl.max=st.totalBadges||7;pEl.value=st.unlockedCount||0;lbl.textContent=(st.unlockedCount||0)+' de '+(st.totalBadges||7)+' medallas';pct.textContent=(st.xp||0)+' XP';
+  if(note)note.textContent='Juega individual o por equipos en clase.';
+ }else{
+  pEl.max=12;pEl.value=s.evaluated;lbl.textContent=s.evaluated+' de 12 evaluados';pct.textContent=Math.round(s.evaluated/12*100)+' %';
+  if(note)note.textContent=sec==='resultados'?'Exporta tu informe PDF o respaldo JSON.':'Tu valoración se basa en escuchar y observar.';
+ }
+ $$('[data-status]').forEach(el=>{el.textContent=statusFor(el.dataset.status);el.classList.toggle('done',evaluated(state.observations[el.dataset.status]));});
+ $$('[data-block-count]').forEach(el=>{const b=Number(el.dataset.blockCount);el.textContent=EX.filter(e=>e.block===b&&evaluated(state.observations[e.id])).length+'/3 evaluados';});
+}
 function renderCatalog(){
- $('#block-nav').innerHTML=BLOCKS.map((b,i)=>`<a class="block-link" href="#bloque-${i+1}" data-block="${i}"><span class="block-icon" aria-hidden="true">${b.icon}</span><span>${b.short}<small>${b.title}</small></span></a>`).join('');
+ renderSidebar(location.hash.slice(1)||'inicio');
  $('#exercise-catalog').innerHTML=BLOCKS.map((b,i)=>`<section class="block-section" id="block-${i+1}" aria-labelledby="block-title-${i}"><div class="block-header"><h3 id="block-title-${i}"><span>0${i+1}</span>${b.title}</h3><small data-block-count="${i}">0/3 evaluados</small></div><div class="exercise-grid">${EX.filter(e=>e.block===i).map((e,j)=>`<article class="exercise-card"><div class="card-meta"><span>0${j+1} / 03 · ${Math.round(e.clips[0].duration)} s por escucha</span><span data-status="${e.id}">${statusFor(e.id)}</span></div><h4>${e.title}</h4><p>${e.objective}</p><button data-open="${e.id}">Abrir ejercicio <span aria-hidden="true">↗</span></button></article>`).join('')}</div><div class="block-review"><p><b>Registro docente · ${b.title}</b> Al terminar los 3 ejercicios, registras lo que observaste en cada uno.</p><button class="teacher-toggle" data-review="${i+1}">Abrir registro del bloque <span aria-hidden="true">↗</span></button></div></section>`).join('');
  $$('[data-open]').forEach(el=>el.addEventListener('click',()=>navigate('ejercicio-'+el.dataset.open)));
  $$('[data-review]').forEach(el=>el.addEventListener('click',()=>navigate('registro-bloque-'+el.dataset.review)));
 }
+window.addEventListener('tic-musijuego-nav',()=>{const h=location.hash.slice(1)||'inicio';if(currentSectionFor(h)==='juegos'){renderSidebar(h);updateProgress();}});
 function route(){const hash=location.hash.slice(1)||'inicio';stopAll();if(window.TIC_MUSIJUEGO)window.TIC_MUSIJUEGO.unmount();$$('#home-view,#exercise-view,#create-view,#juegos-view,#game-view,#results-view,#support-view,#report-view').forEach(el=>el.hidden=true);document.body.classList.remove('report-mode');$$('[data-route]').forEach(a=>a.removeAttribute('aria-current'));$$('.create-link,.games-sidebar-link').forEach(l=>l.classList.remove('active'));let focus=null;
  if(hash==='informe'){buildReport();$('#report-view').hidden=false;document.body.classList.add('report-mode');focus=$('#report-title');}
  else if(hash==='resultados'){$('#results-view').hidden=false;renderResults();focus=$('#results-title');$('[data-route="resultados"]').setAttribute('aria-current','page');}
@@ -55,7 +103,7 @@ function route(){const hash=location.hash.slice(1)||'inicio';stopAll();if(window
  else if(window.TIC_GAME&&TIC_GAME.valid(hash)){TIC_GAME.render(hash);$('#game-view').hidden=false;focus=$('#game-title');$('[data-route="juego"]').setAttribute('aria-current','page');}
  else if(window.TIC_CREATE&&TIC_CREATE.valid(hash)){TIC_CREATE.render(hash);$('#create-view').hidden=false;focus=$('#create-title');$('[data-route="crear"]').setAttribute('aria-current','page');$$('.create-link').forEach(l=>l.classList.add('active'));}
  else{$('#home-view').hidden=false;$('[data-route="inicio"]').setAttribute('aria-current','page');}
- const active=EX.find(e=>e.id===state.active);$$('[data-block]').forEach(a=>a.classList.toggle('active',hash.startsWith('ejercicio-')?Number(a.dataset.block)===active.block:hash==='bloque-'+(Number(a.dataset.block)+1)||hash==='registro-bloque-'+(Number(a.dataset.block)+1)));
+ renderSidebar(hash);
  updateProgress();
  requestAnimationFrame(()=>{if(hash.startsWith('bloque-')){$('#block-'+hash.slice(7))?.scrollIntoView({behavior:'smooth'});}else if(focus){focus.focus({preventScroll:true});const sec=focus.closest('main > section, section[id$="-view"]');if(window.matchMedia('(max-width:900px)').matches&&sec&&sec.id!=='home-view')sec.scrollIntoView({behavior:'instant',block:'start'});else window.scrollTo({top:0,behavior:'instant'});}else window.scrollTo({top:0,behavior:'instant'});});
 }
