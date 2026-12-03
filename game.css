@@ -121,3 +121,25 @@ button.g-cell:hover{border-color:#6b7a93}
 .g-solution{margin-top:8px}
 @media (max-width:700px){.g-match{grid-template-columns:1fr}}
 .g-art .g-board{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-formats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}
+.g-format{display:flex!important;flex-direction:column;gap:4px;padding:14px;border-radius:14px;border:2px solid var(--line);background:#101a2d;cursor:pointer;font-weight:400!important;margin:0!important}
+.g-format input{position:absolute;opacity:0;pointer-events:none}
+.g-format.on{border-color:#ffd480;background:#2a2418}
+.g-format:focus-within{outline:2px solid var(--aqua)}
+.g-fi{font-size:30px}.g-format b{font-size:17px}.g-format span{font-size:14px;color:#c3cfe0}
+.g-format small{font-size:13px;color:#d3ddec;margin-top:4px}
+.g-locks{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;font-size:26px}
+.g-locks span{opacity:.5}.g-locks span.open,.g-locks span.now{opacity:1}
+.g-ruta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.g-reg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:#16223a;text-align:center;opacity:.7}
+.g-reg.now{opacity:1;border-color:var(--aqua);box-shadow:0 0 0 2px var(--aqua) inset}
+.g-reg.won{opacity:1;border-color:#ffd480;background:#2a2418}
+.g-reg.done{opacity:.85}
+.g-re{font-size:26px}.g-reg b{font-size:14px}.g-reg small{font-size:11px;color:var(--muted)}
+.g-stamp{font-size:12px;font-weight:800;color:#ffd480}
+.g-mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.g-mcard{aspect-ratio:1/1;max-height:130px;border-radius:14px;border:2px solid #56657d;background:var(--raised);color:var(--ink);font-size:28px;font-weight:800;display:grid;place-items:center}
+.g-mcard.open{background:#24223f;border-color:var(--purple)}
+.g-mcard.done{background:#123b34;border-color:var(--aqua);font-size:15px}
+@media (max-width:700px){.g-ruta{grid-template-columns:repeat(3,minmax(0,1fr))}.g-mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.g-format .g-fi{font-size:30px;color:inherit}.g-format small b{font-size:13px}

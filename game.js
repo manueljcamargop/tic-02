@@ -2,7 +2,7 @@
 // TIC · Crea tu juego. Editor de juegos musicales (Camino de casillas) con recursos propios de la app.
 // El universitario sortea un caso, crea las preguntas y comparte el juego por enlace. Sin servidor.
 (function () {
-  const EDADES = ["5 a 7 años", "8 a 10 años", "11 a 13 años", "14 a 15 años"];
+  const EDADES = ["5 a 6 años", "7 a 8 años", "9 a 10 años", "11 a 12 años"];
   const TEMAS = [
     { name: "El pulso", hint: "Bombo, pulso lento y rápido, ritmo de cumbia" },
     { name: "Grave y agudo", hint: "Notas de marimba, bombo frente a hi-hat, parche frente a palito" },
@@ -67,7 +67,19 @@
     bajada: { icon: "⬇", label: "Bajada", effect: "retrocede 1 casilla" },
   };
   const SPECIAL_ORDER = ["", "tambora", "estrella", "bajada"];
-  const MAXQ = 15, QUIZ_TIME = 20;
+  const MAXQ = 15, QUIZ_TIME = 20, CONTRA_TIME = 90;
+  const FORMATS = {
+    quiz: { icon: "⚡", name: "Modo puntos", desc: "Responde rápido: cada acierto suma puntos y gana estrellas.", para: "Repasar y motivar con un reto de velocidad. Funciona bien desde los 8 años." },
+    path: { icon: "🦜", name: "Modo camino", desc: "Cada acierto hace avanzar al loro hasta la meta.", para: "Los más pequeños: avanzan sin presión de tiempo. Usa las casillas especiales del paso 4." },
+    ruta: { icon: "🗺️", name: "Ruta por Colombia", desc: "Viaja por las regiones de Colombia y gana un sello en cada una.", para: "Conectar la música con el territorio. Ideal si tu tema habla de ritmos o instrumentos de Colombia." },
+    escape: { icon: "🔐", name: "Escape musical", desc: "Cada respuesta correcta abre un candado. ¡Hay que abrirlos todos!", para: "Aprender del error: si falla, vuelve a intentar hasta acertar. Bueno para practicar." },
+    contra: { icon: "⏱️", name: "Contrarreloj", desc: `¿Cuántas respuestas correctas logras en ${CONTRA_TIME} segundos?`, para: "Afianzar lo que ya saben. Mejor con preguntas cortas y para niños de 9 años en adelante." },
+    memoria: { icon: "🃏", name: "Memoria de sonidos", desc: "Voltea las cartas, escucha y encuentra las parejas de sonidos iguales.", para: "Entrenar la memoria auditiva y la discriminación de timbres. Usa los sonidos de tus preguntas." },
+  };
+  const REGIONS = [
+    { n: "Caribe", e: "🌴", r: "cumbia y vallenato" }, { n: "Pacífico", e: "🌊", r: "currulao" }, { n: "Andina", e: "⛰️", r: "bambuco" },
+    { n: "Orinoquía", e: "🐎", r: "joropo" }, { n: "Amazonía", e: "🌳", r: "músicas de la selva" },
+  ];
   const pathLen = (g) => Math.max(9, g.questions.filter(qReady).length + 1);
   const ANS_COLORS = ["#63e4ce", "#b6a0ff", "#ffab95", "#ffd480"];
   const GUIDE = "assets/audio/tambora-cumbia-guia.wav";
@@ -83,7 +95,7 @@
     const pattern = {}; keys.forEach((k) => (pattern[k] = c.pattern[k])); c.pattern = pattern;
     return c;
   }
-  const blankGame = () => ({ caso: null, title: "", story: "", objective: "", use: "", questions: [blankQ("listen")], specials: {} });
+  const blankGame = () => ({ caso: null, title: "", story: "", objective: "", use: "", questions: [blankQ("listen")], specials: {}, formats: ["quiz", "path"] });
 
   function cleanCreation(c) {
     if (!c || typeof c !== "object" || typeof c.id !== "string" || !c.pattern || typeof c.pattern !== "object") return null;
@@ -95,6 +107,7 @@
     if (!raw || typeof raw !== "object") return null;
     const g = blankGame();
     if (raw.caso && EDADES.includes(raw.caso.edad) && TEMAS.some((t) => t.name === raw.caso.tema)) g.caso = { edad: raw.caso.edad, tema: raw.caso.tema, when: txt(raw.caso.when, 40) };
+    if (Array.isArray(raw.formats)) g.formats = raw.formats.filter((f, i, a) => FORMATS[f] && a.indexOf(f) === i);
     g.title = txt(raw.title, 80); g.story = txt(raw.story, 400); g.objective = txt(raw.objective, 400); g.use = txt(raw.use, 600);
     if (Array.isArray(raw.questions)) {
       g.questions = raw.questions.slice(0, MAXQ).map((q) => {
@@ -181,13 +194,14 @@
       { t: `Al menos 8 preguntas completas (${ready} listas)`, ok: ready >= 8 },
       { t: "Usa al menos dos tipos de pregunta", ok: new Set(g.questions.filter(qReady).map((q) => q.type)).size >= 2 },
       { t: "Al menos 3 casillas especiales en el camino", ok: Object.keys(g.specials).filter((i) => Number(i) < pathLen(g) - 1).length >= 3 },
+      { t: "Elige al menos 2 formatos de juego", ok: g.formats.length >= 2 },
       { t: "Explica cómo lo usarías en clase", ok: !!g.use.trim() },
     ];
   }
 
   // --- codificar para compartir ---
   function packGame(g) {
-    const data = { t: g.title, s: g.story, c: g.caso, q: g.questions.filter(qReady), x: g.specials };
+    const data = { t: g.title, s: g.story, c: g.caso, q: g.questions.filter(qReady), x: g.specials, f: g.formats };
     const bytes = new TextEncoder().encode(JSON.stringify(data));
     let bin = ""; bytes.forEach((b) => (bin += String.fromCharCode(b)));
     return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -196,7 +210,7 @@
     try {
       const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
       const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-      const g = clean({ title: data.t, story: data.s, caso: data.c, questions: data.q, specials: data.x });
+      const g = clean({ title: data.t, story: data.s, caso: data.c, questions: data.q, specials: data.x, formats: data.f });
       return g && g.questions.some(qReady) ? g : null;
     } catch (e) { return null; }
   }
@@ -261,12 +275,13 @@ ${typeBody(q, i)}</article>`;
     const g = G();
     const cl = checklist(g);
     return `<div class="eyebrow"><span class="status-dot"></span> DISEÑA · PRUEBA · COMPARTE</div><div class="hero create-hero"><div><h1 id="game-title" tabindex="-1">Crea tu<br><em>juego.</em></h1><p class="lead">Diseña un juego musical para estudiantes de colegio, con los sonidos de la app. Te toca un caso al azar: edad y tema. Las preguntas, las respuestas y el camino los decides tú.</p></div><div class="hero-art g-art" aria-hidden="true">${boardMarkup({ questions: [], specials: { 2: "tambora", 4: "estrella", 6: "bajada" } }, { len: 9, pos: 3 })}</div></div>
-<section class="panel g-step"><div class="panel-label"><b>01</b> TU CASO</div><details class="g-howto"><summary>¿Cómo lo hago?</summary><p>Tu caso te dice <b>para quién</b> diseñas (la edad) y <b>qué</b> van a aprender (el tema). Todo el juego debe responder a eso: el vocabulario, la dificultad y los sonidos.</p></details>${g.caso ? `<div class="g-caso"><div><span>Edad</span><b>${g.caso.edad}</b></div><div><span>Tema</span><b>${g.caso.tema}</b></div><div><span>Modos de juego</span><b>Puntos y camino</b></div></div><p class="small">Sonidos que encajan con el tema: ${TEMAS.find((t) => t.name === g.caso.tema).hint}.</p><button type="button" class="ghost" id="g-resort">Volver a sortear</button>` : `<p>Toca el botón y la app te asigna una edad y un tema. Así cada juego es distinto.</p><button type="button" id="g-sort">🎲 Sortear mi caso</button>`}</section>
+<section class="panel g-step"><div class="panel-label"><b>01</b> TU CASO</div><details class="g-howto"><summary>¿Cómo lo hago?</summary><p>Tu caso te dice <b>para quién</b> diseñas (la edad) y <b>qué</b> van a aprender (el tema). Todo el juego debe responder a eso: el vocabulario, la dificultad y los sonidos.</p></details>${g.caso ? `<div class="g-caso"><div><span>Edad</span><b>${g.caso.edad}</b></div><div><span>Tema</span><b>${g.caso.tema}</b></div><div><span>Juego</span><b>Tú eliges los formatos</b></div></div><p class="small">Sonidos que encajan con el tema: ${TEMAS.find((t) => t.name === g.caso.tema).hint}.</p><button type="button" class="ghost" id="g-resort">Volver a sortear</button>` : `<p>Toca el botón y la app te asigna una edad y un tema. Así cada juego es distinto.</p><button type="button" id="g-sort">🎲 Sortear mi caso</button>`}</section>
 <section class="panel g-step"><div class="panel-label"><b>02</b> TU JUEGO</div><details class="g-howto"><summary>¿Cómo lo hago?</summary><p>Escribe un <b>objetivo musical concreto</b>, que se pueda observar: «Reconocer si un sonido es grave o agudo», no «Aprender música». Una historia corta (un personaje, una misión) motiva a los niños.</p></details><label>Tu nombre <span class="optional">· quien diseña el juego</span><input id="g-author" maxlength="80" value="${esc(state.profile?.name || "")}" placeholder="Nombre y apellido"></label><div class="form-columns"><label>Título del juego<input id="g-title" maxlength="80" value="${esc(g.title)}" placeholder="Ej.: El viaje de la tambora"></label><label>Historia o personaje <span class="optional">· opcional</span><input id="g-story" maxlength="400" value="${esc(g.story)}" placeholder="Ej.: Ayuda a la tambora a llegar al carnaval"></label></div><label>Objetivo musical<textarea id="g-objective" maxlength="400" rows="2" placeholder="¿Qué debe aprender o reconocer el niño al jugar?">${esc(g.objective)}</textarea></label></section>
 <section class="panel g-step"><div class="panel-label"><b>03</b> TUS PREGUNTAS <span class="small">· ordénalas de fácil a difícil</span></div><details class="g-howto"><summary>¿Cómo lo hago?</summary><p>1. Empieza con preguntas fáciles para que el niño gane confianza. 2. Mezcla tipos: primero <b>escuchar y reconocer</b>, luego <b>comparar y ordenar</b>, al final <b>completar o escribir</b> (dictado). 3. Que la mayoría se respondan <b>escuchando</b>, no recordando datos. 4. Abre «💡 Para qué sirve» en cada pregunta para ver ejemplos y consejos. 5. Prueba cada sonido con ▶ antes de seguir.</p></details><div id="g-questions">${g.questions.map((q, i) => qCard(q, i, g.questions.length)).join("")}</div>${g.questions.length < MAXQ ? `<button type="button" id="g-addq" class="secondary">+ Agregar pregunta</button>` : `<p class="small">Llegaste al máximo de ${MAXQ} preguntas.</p>`}</section>
 <section class="panel g-step"><div class="panel-label"><b>04</b> EL CAMINO</div><details class="g-howto"><summary>¿Cómo lo hago?</summary><p>Las casillas especiales hacen el juego más emocionante. Pon la tambora (premio) después de preguntas difíciles y la bajada lejos del inicio, para que nadie se desanime al principio.</p></details><p class="small">En el modo camino, el personaje avanza una casilla por cada respuesta correcta. El camino tiene una casilla por pregunta. Toca una casilla para cambiarla: normal → 🪘 Tambora (avanza 1 más) → ⭐ Estrella (estrella extra) → ⬇ Bajada (retrocede 1).</p><div id="g-board-edit">${boardMarkup(g, { edit: true })}</div></section>
-<section class="panel g-step"><div class="panel-label"><b>05</b> CÓMO LO USARÍAS</div><details class="g-howto"><summary>¿Cómo lo hago?</summary><p>Piensa como profesor: ¿lo usarías al inicio para explorar, en medio para practicar o al final para repasar? ¿Individual, en parejas, en casa? ¿Qué harías después con los resultados?</p></details><label>¿En qué momento de la clase lo usarías y cómo lo organizarías?<textarea id="g-use" maxlength="600" rows="3" placeholder="Ej.: Al final de la clase, por equipos de 5, proyectado en el tablero…">${esc(g.use)}</textarea></label></section>
-<section class="panel g-step"><div class="panel-label"><b>06</b> PRUEBA Y ENTREGA</div><details class="g-howto"><summary>¿Cómo lo hago?</summary><p>Juega tu juego completo en los dos modos, como si fueras un niño de esa edad. Si una pregunta es confusa o un sonido no se distingue, corrígela. Luego descarga la ficha y entrégala.</p></details><ul class="g-check" id="g-check">${cl.map((x) => `<li class="${x.ok ? "ok" : ""}"><span aria-hidden="true">${x.ok ? "✓" : "○"}</span>${x.t}</li>`).join("")}</ul><p class="small">Esta lista solo te ayuda a no olvidar nada; quien evalúa es tu profesor.</p><div class="actions"><button type="button" id="g-play">▶ Probar el juego</button><button type="button" class="secondary" id="g-copy">Copiar enlace del juego</button><button type="button" class="secondary" id="g-pdf">Descargar ficha (PDF)</button></div><p class="small">Entrega a tu profesor la ficha en PDF; el enlace va dentro de la ficha.</p></section>`;
+<section class="panel g-step"><div class="panel-label"><b>05</b> FORMATOS DE JUEGO</div><details class="g-howto"><summary>¿Cómo lo hago?</summary><p>Con las mismas preguntas, cada formato se juega distinto. Elige los que mejor sirvan a la edad y al tema de tu caso: el niño escogerá entre los que tú actives. Lee «Sirve para» en cada uno.</p></details><div class="g-formats" id="g-formats">${Object.entries(FORMATS).map(([k, f]) => `<label class="g-format ${g.formats.includes(k) ? "on" : ""}"><input type="checkbox" data-format="${k}" ${g.formats.includes(k) ? "checked" : ""}><span class="g-fi">${f.icon}</span><b>${f.name}</b><span>${f.desc}</span><small><b>Sirve para:</b> ${f.para}</small></label>`).join("")}</div></section>
+<section class="panel g-step"><div class="panel-label"><b>06</b> CÓMO LO USARÍAS</div><details class="g-howto"><summary>¿Cómo lo hago?</summary><p>Piensa como profesor: ¿lo usarías al inicio para explorar, en medio para practicar o al final para repasar? ¿Individual, en parejas, en casa? ¿Qué harías después con los resultados?</p></details><label>¿En qué momento de la clase lo usarías y cómo lo organizarías?<textarea id="g-use" maxlength="600" rows="3" placeholder="Ej.: Al final de la clase, por equipos de 5, proyectado en el tablero…">${esc(g.use)}</textarea></label></section>
+<section class="panel g-step"><div class="panel-label"><b>07</b> PRUEBA Y ENTREGA</div><details class="g-howto"><summary>¿Cómo lo hago?</summary><p>Juega tu juego completo en los dos modos, como si fueras un niño de esa edad. Si una pregunta es confusa o un sonido no se distingue, corrígela. Luego descarga la ficha y entrégala.</p></details><ul class="g-check" id="g-check">${cl.map((x) => `<li class="${x.ok ? "ok" : ""}"><span aria-hidden="true">${x.ok ? "✓" : "○"}</span>${x.t}</li>`).join("")}</ul><p class="small">Esta lista solo te ayuda a no olvidar nada; quien evalúa es tu profesor.</p><div class="actions"><button type="button" id="g-play">▶ Probar el juego</button><button type="button" class="secondary" id="g-copy">Copiar enlace del juego</button><button type="button" class="secondary" id="g-pdf">Descargar ficha (PDF)</button></div><p class="small">Entrega a tu profesor la ficha en PDF; el enlace va dentro de la ficha.</p></section>`;
   }
   function refreshChecks() {
     const be = $("#g-board-edit");
@@ -357,6 +372,12 @@ ${typeBody(q, i)}</article>`;
       if (next) g.specials[i] = next; else delete g.specials[i];
       save(); $("#g-board-edit").innerHTML = boardMarkup(g, { edit: true }); refreshChecks();
     });
+    $("#g-formats").addEventListener("change", (ev) => {
+      const k = ev.target.dataset.format; if (!k) return;
+      if (ev.target.checked) { if (!g.formats.includes(k)) g.formats.push(k); } else g.formats = g.formats.filter((x) => x !== k);
+      ev.target.closest(".g-format").classList.toggle("on", ev.target.checked);
+      save(); refreshChecks();
+    });
     $("#g-play").addEventListener("click", () => {
       if (!g.questions.some(qReady)) { toast("Completa al menos una pregunta para probar el juego."); return; }
       navigate("jugar");
@@ -388,7 +409,7 @@ ${typeBody(q, i)}</article>`;
     para(g.title.trim() || "Juego sin título", { size: 18, ink: [15, 30, 50], gap: 2 });
     para("Diseñado por: " + (state.profile?.name?.trim() || "—") + "    ·    Fecha: " + new Date().toLocaleDateString("es-CO"), { size: 10 });
     head("Caso asignado");
-    para(g.caso ? `Edad: ${g.caso.edad}    ·    Tema: ${g.caso.tema}    ·    Modos: preguntas con puntos y camino\nSorteado: ${g.caso.when || "—"}` : "Sin caso sorteado.");
+    para(g.caso ? `Edad: ${g.caso.edad}    ·    Tema: ${g.caso.tema}    ·    Formatos: ${g.formats.map((f) => FORMATS[f].name).join(", ") || "—"}\nSorteado: ${g.caso.when || "—"}` : "Sin caso sorteado.");
     head("Propósito");
     if (g.story.trim()) para("Historia: " + g.story.trim());
     para("Objetivo musical: " + (g.objective.trim() || "—"));
@@ -429,18 +450,25 @@ ${typeBody(q, i)}</article>`;
   let play = null, tick = null;
   function setup(g, shared) {
     return `<div class="exercise-top">${shared ? "<span></span>" : '<a class="back-link" href="#juego">← Volver al editor</a>'}<span class="pill">Juego musical</span></div><div class="g-play-head"><div class="eyebrow">${g.caso ? esc(g.caso.edad + " · " + g.caso.tema) : "JUEGO MUSICAL"}</div><h1 id="game-title" tabindex="-1">${esc(g.title.trim() || "Juego musical")}</h1>${g.story.trim() ? `<p class="lead">${esc(g.story.trim())}</p>` : ""}</div>
-<div class="g-modes"><button type="button" class="g-mode" data-mode="quiz"><span class="g-mode-i">⚡</span><b>Modo puntos</b><span>Responde rápido: cada acierto suma puntos y gana estrellas.</span></button><button type="button" class="g-mode" data-mode="path"><span class="g-mode-i">🦜</span><b>Modo camino</b><span>Cada acierto hace avanzar al loro hasta la meta.</span></button></div><p class="small" style="text-align:center">${g.questions.filter(qReady).length} preguntas · usa audífonos o sube el volumen.</p>`;
+<div class="g-modes">${(g.formats.length ? g.formats : ["quiz", "path"]).map((k) => `<button type="button" class="g-mode" data-mode="${k}"><span class="g-mode-i">${FORMATS[k].icon}</span><b>${FORMATS[k].name}</b><span>${FORMATS[k].desc}</span></button>`).join("")}</div><p class="small" style="text-align:center">${g.questions.filter(qReady).length} preguntas · usa audífonos o sube el volumen.</p>`;
   }
   function bindSetup(g, shared) {
     $$("[data-mode]").forEach((b) => b.addEventListener("click", () => {
-      play = { g, shared, mode: b.dataset.mode, qs: g.questions.filter(qReady), qi: 0, score: 0, right: 0, stars: 0, pos: 0, answered: false, log: [] };
+      play = { g, shared, mode: b.dataset.mode, qs: g.questions.filter(qReady), qi: 0, score: 0, right: 0, stars: 0, pos: 0, answered: false, log: [], tries: 0, regions: REGIONS.map(() => ({ right: 0, total: 0 })) };
+      if (play.mode === "memoria") return drawMemory();
+      if (play.mode === "contra") { play.end = Date.now() + CONTRA_TIME * 1000; play.order = shuffleIdx(play.qs.length); }
       drawQ();
     }));
   }
   function header(p) {
     if (p.mode === "quiz") return `<div class="g-hud"><span>Pregunta <b>${p.qi + 1}</b> de ${p.qs.length}</span><span>⚡ <b id="g-score">${p.score}</b> puntos</span><span class="g-timer" id="g-timer">${limitOf(p.qs[p.qi])}</span></div><div class="g-bar"><i id="g-bar" style="width:100%"></i></div>`;
+    if (p.mode === "ruta") return rutaHud(p);
+    if (p.mode === "escape") return `<div class="g-hud"><span>Candado <b>${p.qi + 1}</b> de ${p.qs.length}</span><span>Intentos: <b>${p.tries}</b></span></div><div class="g-locks">${p.qs.map((_, k) => `<span class="${k < p.qi ? "open" : k === p.qi ? "now" : ""}">${k < p.qi ? "🔓" : "🔒"}</span>`).join("")}</div>`;
+    if (p.mode === "contra") return `<div class="g-hud"><span>✅ <b id="g-count">${p.right}</b> correctas</span><span class="g-timer" id="g-timer">${Math.ceil((p.end - Date.now()) / 1000)}</span></div><div class="g-bar"><i id="g-bar" style="width:${Math.max(0, (p.end - Date.now()) / 10 / CONTRA_TIME)}%"></i></div>`;
     return pathHud(p) + boardMarkup(p.g, { pos: p.pos });
   }
+  const regionOf = (p, i) => Math.min(REGIONS.length - 1, Math.floor((i * REGIONS.length) / p.qs.length));
+  const rutaHud = (p) => `<div class="g-hud"><span>Pregunta <b>${p.qi + 1}</b> de ${p.qs.length}</span><span>Sellos: <b>${p.regions.filter((r) => r.total && r.right * 2 >= r.total).length}</b> de ${REGIONS.length}</span></div><div class="g-ruta">${REGIONS.map((r, k) => { const st = p.regions[k], cur = regionOf(p, p.qi) === k, done = st.total && !p.qs.some((_, i) => regionOf(p, i) === k && i >= p.qi + (p.answered ? 1 : 0)); return `<div class="g-reg ${cur ? "now" : ""} ${done ? (st.right * 2 >= st.total ? "won" : "done") : ""}"><span class="g-re">${r.e}</span><b>${r.n}</b><small>${r.r}</small><span class="g-stamp">${done ? (st.right * 2 >= st.total ? "🏅 Sello" : "Sin sello") : cur ? "Aquí estás" : "🔒"}</span></div>`; }).join("")}</div>`;
   const pathHud = (p) => `<div class="g-hud"><span>Pregunta <b>${p.qi + 1}</b> de ${p.qs.length}</span><span>⭐ <b>${p.stars}</b></span><span>Casilla <b>${p.pos + 1}</b> de ${pathLen(p.g)}</span></div>`;
   const limitOf = (q) => (INTERACTIVE.includes(q.type) ? 45 : QUIZ_TIME);
   const LET = "ABCD";
@@ -522,13 +550,22 @@ ${typeBody(q, i)}</article>`;
       });
     }
   }
+  const curQ = (p) => (p.mode === "contra" ? p.qs[p.order[p.qi % p.qs.length]] : p.qs[p.qi]);
   function drawQ() {
-    const p = play, q = p.qs[p.qi];
+    const p = play, q = curQ(p);
     clearInterval(tick);
     $("#game-view").innerHTML = `<div class="g-solo">${header(p)}<section class="panel g-qcard"><div class="small">${TYPES[q.type].icon} ${TYPES[q.type].label}</div><h2 id="game-title" tabindex="-1">${esc(q.text)}</h2>${hasAudio(q) ? `<button type="button" id="g-listen" class="secondary g-listen">▶ Escuchar</button>` : ""}${qBody(q, p)}<div id="g-msg" class="g-msg" role="status"></div><div id="g-nextbox"></div></section></div>`;
     $("#g-listen")?.addEventListener("click", () => playQ(q));
     bindBody(q, p);
     if (hasAudio(q)) setTimeout(() => playQ(q), 350);
+    if (p.mode === "contra") {
+      tick = setInterval(() => {
+        const left = Math.max(0, (p.end - Date.now()) / 1000);
+        const el = $("#g-timer"); if (!el) return clearInterval(tick);
+        el.textContent = Math.ceil(left); $("#g-bar").style.width = (left / CONTRA_TIME) * 100 + "%";
+        if (left <= 0) { clearInterval(tick); stop(); finish(); }
+      }, 200);
+    }
     if (p.mode === "quiz") {
       p.t0 = Date.now();
       const lim = limitOf(q);
@@ -541,7 +578,7 @@ ${typeBody(q, i)}</article>`;
     }
   }
   function answer(j) {
-    const p = play, q = p.qs[p.qi];
+    const p = play, q = curQ(p);
     if (p.answered) return;
     const ok = j === q.correct;
     $$("[data-ans]").forEach((b) => { const k = Number(b.dataset.ans); b.disabled = true; if (k === q.correct) b.classList.add("right"); else if (k === j) b.classList.add("wrong"); });
@@ -549,7 +586,7 @@ ${typeBody(q, i)}</article>`;
     resolve(ok, reveal, j < 0);
   }
   function resolve(ok, reveal, timeout) {
-    const p = play, q = p.qs[p.qi];
+    const p = play, q = curQ(p);
     if (p.answered) return;
     p.answered = true; clearInterval(tick); stop();
     $$(".g-qcard button:not(.g-listen):not(#g-listen)").forEach((b) => (b.disabled = true));
@@ -569,21 +606,77 @@ ${typeBody(q, i)}</article>`;
       if (p.pos < n - 1 && sp === "bajada") { p.pos = Math.max(0, p.pos - 1); msg += " ⬇ Bajada: retrocedes una."; }
     }
     p.log.push({ q: q.text, ok });
+    p.tries++;
+    if (p.mode === "ruta") { const r = p.regions[regionOf(p, p.qi)]; r.total++; if (ok) r.right++; }
+    if (p.mode === "contra") $("#g-count").textContent = p.right;
     $("#g-msg").innerHTML = msg;
+    if (p.mode === "ruta") { const hd = $(".g-solo .g-hud"); if (hd) hd.remove(); const ru = $(".g-solo .g-ruta"); if (ru) ru.outerHTML = rutaHud(p); }
+    if (p.mode === "contra") {
+      if (Date.now() < p.end) setTimeout(() => { if (play === p && Date.now() < p.end) { p.qi++; p.answered = false; drawQ(); } }, ok ? 700 : 1600);
+      return;
+    }
+    if (p.mode === "escape" && !ok) {
+      $("#g-nextbox").innerHTML = `<button type="button" id="g-next" class="teacher-toggle">🔒 Intentar de nuevo</button>`;
+      $("#g-next").addEventListener("click", () => { p.answered = false; drawQ(); });
+      $("#g-next").focus();
+      return;
+    }
     if (p.mode === "path") { const bd = $(".g-solo > .g-board"); if (bd) bd.outerHTML = boardMarkup(p.g, { pos: p.pos }); const hd = $(".g-solo .g-hud"); if (hd) hd.outerHTML = pathHud(p); }
     if (p.mode === "quiz") $("#g-score").textContent = p.score;
     const last = p.qi >= p.qs.length - 1 || (p.mode === "path" && p.pos >= pathLen(p.g) - 1);
-    $("#g-nextbox").innerHTML = `<button type="button" id="g-next" class="teacher-toggle">${last ? "Ver resultado →" : "Siguiente pregunta →"}</button>`;
+    $("#g-nextbox").innerHTML = `<button type="button" id="g-next" class="teacher-toggle">${last ? "Ver resultado →" : p.mode === "escape" ? "🔓 Siguiente candado →" : "Siguiente pregunta →"}</button>`;
     $("#g-next").addEventListener("click", () => { if (last) return finish(); p.qi++; p.answered = false; drawQ(); });
     $("#g-next").focus();
   }
-  function finish() {
-    const p = play, total = p.qs.length, pct = p.right / total;
-    const stars = p.mode === "quiz" ? (pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : pct > 0 ? 1 : 0) : p.stars + (p.pos >= pathLen(p.g) - 1 ? 1 : 0);
-    const title = p.mode === "path" ? (p.pos >= pathLen(p.g) - 1 ? "¡El loro llegó a la meta! 🏆" : "¡Buen viaje!") : "¡Terminaste!";
-    $("#game-view").innerHTML = `<div class="g-win"><div class="g-trophy" aria-hidden="true">${p.mode === "path" ? "🦜" : "⚡"}</div><h1 id="game-title" tabindex="-1">${title}</h1><p class="lead">${p.right} de ${p.log.length} respuestas correctas${p.mode === "quiz" ? ` · ${p.score} puntos` : ""}</p><div class="g-stars" aria-label="${stars} estrellas">${"⭐".repeat(stars) || "✨"}</div>${p.mode === "path" ? boardMarkup(p.g, { pos: p.pos }) : ""}<ul class="g-review">${p.log.map((x) => `<li class="${x.ok ? "ok" : ""}"><span aria-hidden="true">${x.ok ? "✓" : "○"}</span>${esc(x.q)}</li>`).join("")}</ul><div class="actions" style="justify-content:center"><button type="button" id="g-again">Jugar otra vez</button><button type="button" class="secondary" id="g-other">Cambiar de modo</button></div></div>`;
-    $("#g-again").addEventListener("click", () => { Object.assign(p, { qi: 0, score: 0, right: 0, stars: 0, pos: 0, answered: false, log: [] }); drawQ(); });
+  const resetPlay = (p) => Object.assign(p, { qi: 0, score: 0, right: 0, stars: 0, pos: 0, answered: false, log: [], tries: 0, regions: REGIONS.map(() => ({ right: 0, total: 0 })), end: Date.now() + CONTRA_TIME * 1000, order: shuffleIdx(p.qs.length) });
+  function endScreen(p, { icon, title, lead, stars, extra = "" }) {
+    $("#game-view").innerHTML = `<div class="g-win"><div class="g-trophy" aria-hidden="true">${icon}</div><h1 id="game-title" tabindex="-1">${title}</h1><p class="lead">${lead}</p><div class="g-stars" aria-label="${stars} estrellas">${"⭐".repeat(stars) || "✨"}</div>${extra}${p.log.length ? `<ul class="g-review">${p.log.map((x) => `<li class="${x.ok ? "ok" : ""}"><span aria-hidden="true">${x.ok ? "✓" : "○"}</span>${esc(x.q)}</li>`).join("")}</ul>` : ""}<div class="actions" style="justify-content:center"><button type="button" id="g-again">Jugar otra vez</button><button type="button" class="secondary" id="g-other">Cambiar de formato</button></div></div>`;
+    $("#g-again").addEventListener("click", () => { resetPlay(p); if (p.mode === "memoria") drawMemory(); else drawQ(); });
     $("#g-other").addEventListener("click", () => { $("#game-view").innerHTML = setup(p.g, p.shared); bindSetup(p.g, p.shared); });
+    $("#game-title").focus();
+  }
+  function finish() {
+    const p = play; clearInterval(tick);
+    const n = p.qs.length, pct = p.log.length ? p.right / p.log.length : 0;
+    if (p.mode === "quiz") return endScreen(p, { icon: "⚡", title: "¡Terminaste!", lead: `${p.right} de ${p.log.length} respuestas correctas · ${p.score} puntos`, stars: pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : pct > 0 ? 1 : 0 });
+    if (p.mode === "path") { const goal = p.pos >= pathLen(p.g) - 1; return endScreen(p, { icon: "🦜", title: goal ? "¡El loro llegó a la meta! 🏆" : "¡Buen viaje!", lead: `${p.right} de ${p.log.length} respuestas correctas`, stars: p.stars + (goal ? 1 : 0), extra: boardMarkup(p.g, { pos: p.pos }) }); }
+    if (p.mode === "ruta") { const won = p.regions.filter((r) => r.total && r.right * 2 >= r.total).length; return endScreen(p, { icon: "🗺️", title: won === REGIONS.length ? "¡Recorriste toda Colombia!" : "¡Terminaste el viaje!", lead: `Ganaste ${won} de ${REGIONS.length} sellos · ${p.right} de ${p.log.length} correctas`, stars: won >= 5 ? 3 : won >= 3 ? 2 : won > 0 ? 1 : 0, extra: `<div class="g-ruta">${REGIONS.map((r, k) => `<div class="g-reg ${p.regions[k].total && p.regions[k].right * 2 >= p.regions[k].total ? "won" : "done"}"><span class="g-re">${r.e}</span><b>${r.n}</b><span class="g-stamp">${p.regions[k].total && p.regions[k].right * 2 >= p.regions[k].total ? "🏅 Sello" : "Sin sello"}</span></div>`).join("")}</div>` }); }
+    if (p.mode === "escape") return endScreen(p, { icon: "🔓", title: "¡Escapaste!", lead: `Abriste los ${n} candados en ${p.tries} intentos`, stars: p.tries <= n ? 3 : p.tries <= n * 1.5 ? 2 : 1 });
+    if (p.mode === "contra") return endScreen(p, { icon: "⏱️", title: "¡Se acabó el tiempo!", lead: `${p.right} respuestas correctas en ${CONTRA_TIME} segundos`, stars: p.right >= n ? 3 : p.right >= n / 2 ? 2 : p.right > 0 ? 1 : 0 });
+  }
+  // --- memoria de sonidos ---
+  function memoryRefs(g) {
+    const refs = [];
+    const add = (r) => { if (r && r !== "guia" && BANK.some((b) => b.id === r) && !refs.includes(r)) refs.push(r); };
+    g.questions.filter(qReady).forEach((q) => { add(q.sound); (q.items || []).forEach(add); (q.pairs || []).forEach((x) => add(x.ref)); });
+    ["kick", "snare", "clap", "tparche", "tpalito", "n0", "n5"].forEach((r) => refs.length < 4 && add(r));
+    return refs.slice(0, 6);
+  }
+  function drawMemory() {
+    const p = play;
+    const refs = memoryRefs(p.g);
+    const deck = [...refs, ...refs].map((r, k) => ({ r, k })).sort(() => Math.random() - 0.5);
+    p.mem = { deck, open: [], done: [], moves: 0, lock: false };
+    const cardsHTML = () => p.mem.deck.map((c, k) => { const done = p.mem.done.includes(c.r), open = p.mem.open.includes(k); const b = BANK.find((x) => x.id === c.r); return `<button type="button" class="g-mcard ${done ? "done" : open ? "open" : ""}" data-card="${k}" ${done ? "disabled" : ""} aria-label="${done ? b.label : "Carta " + (k + 1)}">${done ? `<span>${b.label}</span>` : open ? "<span>♪</span>" : "<span>?</span>"}</button>`; }).join("");
+    const draw = () => {
+      $("#game-view").innerHTML = `<div class="g-solo"><div class="g-hud"><span>Parejas: <b>${p.mem.done.length}</b> de ${refs.length}</span><span>Movimientos: <b>${p.mem.moves}</b></span></div><section class="panel g-qcard"><h2 id="game-title" tabindex="-1">Encuentra los sonidos iguales</h2><p class="small">Toca una carta para escucharla. Luego busca la que suena igual.</p><div class="g-mgrid">${cardsHTML()}</div></section></div>`;
+      $$(".g-mcard").forEach((b) => b.addEventListener("click", () => flip(Number(b.dataset.card))));
+    };
+    const flip = (k) => {
+      const m = p.mem; if (m.lock || m.open.includes(k)) return;
+      playRef(m.deck[k].r); m.open.push(k); draw();
+      if (m.open.length === 2) {
+        m.moves++; m.lock = true;
+        const [a, b] = m.open;
+        setTimeout(() => {
+          if (m.deck[a].r === m.deck[b].r) m.done.push(m.deck[a].r);
+          m.open = []; m.lock = false;
+          if (m.done.length === refs.length) { const pr = refs.length; return endScreen(p, { icon: "🃏", title: "¡Encontraste todas las parejas!", lead: `${pr} parejas en ${m.moves} movimientos`, stars: m.moves <= pr + 2 ? 3 : m.moves <= pr * 2 ? 2 : 1 }); }
+          draw();
+        }, 1100);
+      }
+    };
+    draw();
   }
 
   // --- rutas ---
